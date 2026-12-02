@@ -11,8 +11,9 @@ class FloatingCartButton extends StatelessWidget {
       onTap: onTap ?? () {},
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        width: 50,
-        height: 50,
+        width: 52,
+        height: 52,
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
@@ -21,7 +22,7 @@ class FloatingCartButton extends StatelessWidget {
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.12),
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: const Offset(0, 3),
             ),
           ],
         ),

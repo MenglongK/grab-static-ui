@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grab/main.dart';
+import 'package:grab/screens/grab_home_screen.dart';
+import 'package:grab/widgets/floating_cart_button.dart';
+import 'package:grab/widgets/grab_bottom_nav_bar.dart';
 
 void main() {
   testWidgets('Grab home screen renders all key sections, filter chips and extended content', (WidgetTester tester) async {
@@ -71,5 +74,52 @@ void main() {
 
     // Verify search bar is visible at top of scroll
     expect(find.text('Search places'), findsOneWidget);
+  });
+
+  testWidgets('FloatingCartButton maintains 16px bottom and right padding above GrabBottomNavBar with safe area', (WidgetTester tester) async {
+    Future<void> verifyWithPadding(EdgeInsets viewPadding) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: const Size(430, 932),
+              padding: viewPadding,
+              viewPadding: viewPadding,
+            ),
+            child: const GrabHomeScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final cartRect = tester.getRect(find.byType(FloatingCartButton));
+      final navBarRect = tester.getRect(find.byType(GrabBottomNavBar));
+      final screenRect = tester.getRect(find.byType(GrabHomeScreen));
+
+      // Verify 16px spacing above bottom navigation bar (zero overlap)
+      expect(navBarRect.top - cartRect.bottom, closeTo(16.0, 0.5));
+      // Verify 16px padding from right screen edge
+      expect(screenRect.right - cartRect.right, closeTo(16.0, 0.5));
+    }
+
+    // Modern iPhone safe area (bottom inset 34)
+    await verifyWithPadding(const EdgeInsets.only(top: 59, bottom: 34));
+    // Device without bottom safe area inset
+    await verifyWithPadding(const EdgeInsets.only(top: 24, bottom: 0));
+  });
+
+  testWidgets('Feed area to the left of FloatingCartButton remains scrollable', (WidgetTester tester) async {
+    await tester.pumpWidget(const GrabApp());
+    await tester.pumpAndSettle();
+
+    final cartRect = tester.getRect(find.byType(FloatingCartButton));
+    final scrollView = tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView).first);
+    expect(scrollView, isNotNull);
+
+    // Drag vertically at x = 80, y = cartRect.center.dy (to the left of the floating button)
+    await tester.dragFrom(Offset(80, cartRect.center.dy), const Offset(0, -300));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pizza Hut Kampuchea Krom'), findsOneWidget);
   });
 }

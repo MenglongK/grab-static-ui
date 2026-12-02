@@ -61,8 +61,11 @@ class _GrabHomeScreenState extends State<GrabHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final statusBarHeight = MediaQuery.paddingOf(context).top;
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final statusBarHeight = mediaPadding.top;
+    final bottomInset = mediaPadding.bottom;
     final topBarHeight = statusBarHeight + 58.0;
+    final scrollBottomPadding = (bottomInset > 0 ? bottomInset : 8.0) + 128.0;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: _isTopBarVisible
@@ -87,7 +90,7 @@ class _GrabHomeScreenState extends State<GrabHomeScreen> {
                 physics: const ClampingScrollPhysics(),
                 padding: EdgeInsets.only(
                   top: topBarHeight,
-                  bottom: 90,
+                  bottom: scrollBottomPadding,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,50 +156,47 @@ class _GrabHomeScreenState extends State<GrabHomeScreen> {
               ),
             ),
 
-            // Floating Shopping Bag Button (Bottom Right)
-            Positioned(
-              right: 16,
-              bottom: 84,
-              child: AnimatedSlide(
-                offset: Offset(0, _isBottomBarVisible ? 0.0 : 1.8),
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeInOutCubic,
-                child: AnimatedOpacity(
-                  opacity: _isBottomBarVisible ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 200),
-                  child: FloatingCartButton(
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Shopping Bag opened'),
-                          duration: Duration(seconds: 1),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-
-            // Bottom Navigation Bar (Animated Slide)
+            // Bottom Navigation Bar + Floating Shopping Bag Button
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: AnimatedSlide(
-                offset: Offset(0, _isBottomBarVisible ? 0.0 : 1.0),
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeInOutCubic,
-                child: AnimatedOpacity(
-                  opacity: _isBottomBarVisible ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 200),
-                  child: GrabBottomNavBar(
-                    selectedIndex: _selectedNavIndex,
-                    onItemSelected: (index) {
-                      setState(() {
-                        _selectedNavIndex = index;
-                      });
-                    },
+              child: IgnorePointer(
+                ignoring: !_isBottomBarVisible,
+                child: AnimatedSlide(
+                  offset: Offset(0, _isBottomBarVisible ? 0.0 : 1.0),
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeInOutCubic,
+                  child: AnimatedOpacity(
+                    opacity: _isBottomBarVisible ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 16, bottom: 16),
+                          child: FloatingCartButton(
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Shopping Bag opened'),
+                                  duration: Duration(seconds: 1),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        GrabBottomNavBar(
+                          selectedIndex: _selectedNavIndex,
+                          onItemSelected: (index) {
+                            setState(() {
+                              _selectedNavIndex = index;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
